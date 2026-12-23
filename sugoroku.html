@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みらいマネーすごろく</title>
+<meta name="claude:search" content="2〜5人で1台の画面を囲んで遊ぶ、お金の人生すごろく。大きなサイコロをふって18歳から30歳まで進み、バイト代や給料、年収の壁、NISAと株、起業、闇バイトや詐欺の誘いなどのカードでお金の判断をする。ポップな色と太い線のボードゲーム風デザインで、ゴールでみらい点を競う。人生ゲーム風の金融教育の教材。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#4d7cff;--ink:#111;--paper:#fff;--sub:#444;--yel:#ffe14d;--pink:#ff7eb6;--sky:#5cc8ff;--mint:#3ee08f;--wall:#8aa2ff;--org:#ffa24d;--pur:#b38cff;--red:#e5383b;--line:3px solid #111;--sh:4px 4px 0 #111;--disp:"Dela Gothic One","M PLUS Rounded 1c",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ground) radial-gradient(rgba(255,255,255,.18) 2px,transparent 2.5px) 0 0/26px 26px;color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-weight:500;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--yel);border-bottom:var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+header h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(24px,3vw,38px);line-height:1.05;letter-spacing:.01em}
+header .tag{font-weight:700;font-size:14px}
+header .sp{flex:1}
+.pill{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border:var(--line);border-radius:999px;background:var(--paper);font-weight:800;font-size:14px;text-decoration:none;color:var(--ink);box-shadow:3px 3px 0 #111}
+.pill:active{transform:translate(3px,3px);box-shadow:none}
+main{max-width:1500px;margin:0 auto;padding:18px 16px 28px}
+.box{background:var(--paper);border:var(--line);border-radius:18px;box-shadow:var(--sh);padding:16px}
+.btn{min-height:46px;padding:8px 18px;border-radius:14px;border:var(--line);background:var(--paper);font-weight:800;box-shadow:3px 3px 0 #111}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.pri{background:var(--yel)}
+.btn.big{font-size:20px;min-height:60px;padding:10px 26px}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:3px 3px 0 #111}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #111}
+h2{margin:0 0 10px;font-family:var(--disp);font-weight:400;font-size:26px;line-height:1.15}
+h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.small{font-size:14px;color:var(--sub)}
+.num{font-variant-numeric:tabular-nums}
+.av{flex:none;border-radius:50%;border:var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:var(--disp);color:#111;background:#fff}
+</style>
+<header>
+ <h1>みらいマネーすごろく</h1>
+ <span class="tag">18歳→30歳。お金の選択で人生が変わる</span>
+ <span class="sp"></span>
+ <button class="pill" id="rulesBtn" type="button">ルール</button>
+ <a class="pill" href="https://ghskdfnkj.github.io/-nenshu-kabe/" target="_blank" rel="noopener">年収の壁シミュレーター</a>
+ <button class="pill" id="resetBtn" type="button" hidden>最初から</button>
+</header>
+<main>
+ <style>
+ #setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+ .hero{font-family:var(--disp);font-size:clamp(30px,4.2vw,52px);line-height:1.05;margin:4px 0 10px}
+ .prow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+ .prow input{flex:1;min-height:48px;font:inherit;font-size:17px;font-weight:700;padding:6px 14px;border:var(--line);border-radius:14px}
+ .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+ .seg button{min-width:64px;min-height:48px;border-radius:14px;border:var(--line);background:#fff;font-weight:800;font-size:17px;box-shadow:3px 3px 0 #111}
+ .seg button[aria-pressed=true]{background:var(--pink)}
+ .legend{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:15px;margin-top:14px}
+ .lg{min-width:84px;height:34px;padding:0 8px;border-radius:10px;border:var(--line);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+ ul.rules{margin:6px 0 0;padding-left:1.2em}
+ ul.rules li{margin:5px 0}
+ @media (max-width:760px){#setup{grid-template-columns:1fr}}
+ </style>
+ <section id="setup">
+  <div class="box">
+   <div class="hero">だれの人生が、いちばんみらい明るい？</div>
+   <div class="small" id="nL" style="font-weight:700;color:#111">遊ぶ人数</div>
+   <div class="seg" role="group" aria-labelledby="nL" id="nSeg"></div>
+   <div id="names"></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+    <button class="btn pri big" id="startBtn" type="button">はじめる</button>
+    <button class="btn big" id="resumeBtn" type="button" hidden>続きから</button>
+   </div>
+   <p class="small" style="margin-top:14px">1台のPCやスマホをみんなで囲んで、順番にサイコロをふります。プロジェクターに映しても遊べます。</p>
+  </div>
+  <div class="box"><h2>遊び方</h2><div id="rulesBody"></div></div>
+ </section>
+
+ <style>
+ #game{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+ .bwrap{position:relative}
+ .board{display:grid;grid-template-columns:78px repeat(9,minmax(0,1fr));gap:7px}
+ .rowlab{display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:14px;line-height:1.25}
+ .rowlab span{font-weight:700;font-size:12px;color:var(--sub)}
+ .sq{position:relative;aspect-ratio:1/1;border:var(--line);border-radius:12px;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:clamp(11px,1.02vw,15px);line-height:1.2;box-shadow:3px 3px 0 #111}
+ .sq .no{font-size:11px;opacity:.7}
+ .sq .tk{display:flex;flex-wrap:wrap;gap:2px}
+ .sq .ls{display:none}
+ .tok{width:clamp(16px,1.6vw,24px);height:clamp(16px,1.6vw,24px);border-radius:50%;border:2.5px solid #111;font-size:11px;color:#111;display:inline-flex;align-items:center;justify-content:center;font-family:var(--disp)}
+ .sq.cur{animation:pulse 1.1s ease-in-out infinite;z-index:1}
+ @keyframes pulse{50%{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111}}
+ .t-pay{background:var(--yel)}.t-ev{background:var(--sky)}.t-ch{background:var(--pink)}.t-inv{background:var(--mint)}
+ .t-wall{background:var(--wall)}.t-biz{background:var(--org)}.t-job{background:var(--pur)}.t-start,.t-goal{background:#111;color:#fff}
+ .t-goal{color:var(--yel)}
+ #over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(17,17,17,.38);border-radius:18px;pointer-events:none}
+ #over .lab{font-family:var(--disp);font-size:clamp(24px,3.2vw,40px);background:#fff;border:var(--line);border-radius:16px;padding:6px 20px;box-shadow:var(--sh)}
+ .die{--s:120px;width:var(--s);height:var(--s);background:#fff;border:4px solid #111;border-radius:calc(var(--s)*.2);box-shadow:6px 6px 0 #111;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:calc(var(--s)*.12)}
+ .die i{display:block;width:72%;height:72%;margin:auto;border-radius:50%}
+ .die i.on{background:#111}
+ .die.one i.on{background:var(--red);width:90%;height:90%}
+ .die.big{--s:min(170px,30vw)}
+ .die.roll{animation:tumble .32s linear infinite}
+ @keyframes tumble{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-14px)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg) translateY(-8px)}100%{transform:rotate(360deg)}}
+ .side{display:grid;gap:16px}
+ #turnBox{text-align:center;padding:18px}
+ #turnTop{display:flex;align-items:center;justify-content:center;gap:12px}
+ #turnName{font-family:var(--disp);font-size:clamp(26px,2.4vw,34px);line-height:1.05}
+ #turnInfo{display:inline-block;margin:10px 0 14px;font-weight:800;border:var(--line);border-radius:999px;padding:2px 14px;background:#f2f2f2}
+ .rollrow{display:grid;justify-items:center;gap:16px}
+ #turnBox .die{margin:0 auto}
+ #rollBtn{width:100%;font-family:var(--disp);font-size:26px;min-height:72px;border-radius:18px;background:var(--pink);box-shadow:5px 5px 0 #111}
+ #rollBtn:active{transform:translate(5px,5px);box-shadow:none}
+ #roundInfo{margin-top:10px;font-weight:800}
+ .mkt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mk{border:var(--line);border-radius:14px;padding:8px 10px}
+ .mk b{font-family:var(--disp);font-size:22px;display:block}
+ .up{color:#0a8a4a;font-weight:800}.dn{color:var(--red);font-weight:800}
+ #pList{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+ .pc{background:#fff;border:var(--line);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 #111}
+ .pc.on{background:#fff7c2;box-shadow:6px 6px 0 #111;transform:translate(-2px,-2px)}
+ .pc .hd{display:flex;align-items:center;gap:8px}
+ .pc .hd b{font-size:18px;font-weight:800}
+ .pc .hd .age{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub);text-align:right}
+ .pc .tot{font-family:var(--disp);font-size:22px;margin:4px 0 2px}
+ .pc .tot small{font-family:inherit;font-size:12px;color:var(--sub);font-weight:700;margin-right:4px}
+ .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;font-size:12px}
+ .stats div{display:flex;flex-direction:column}
+ .stats span{color:var(--sub);font-weight:700}
+ .stats b{font-size:14px}
+ .stats .neg b{color:var(--red)}
+ #log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow:auto}
+ #log li{border:2px solid #111;border-radius:12px;padding:6px 10px;font-size:14px;background:#fafafa}
+ #log li:first-child{background:#fff7c2;font-weight:700}
+ @media (max-width:1100px){#game{grid-template-columns:1fr}.side{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.board{grid-template-columns:60px repeat(9,minmax(0,1fr));gap:5px}.sq{padding:3px 4px;border-radius:9px;border-width:2.5px}}
+ @media (max-width:760px){.board{grid-template-columns:0 repeat(9,minmax(0,1fr));gap:3px}.rowlab{display:none}.sq{border-width:2px;box-shadow:2px 2px 0 #111;border-radius:7px;padding:2px}.sq .no,.sq .lb{display:none}.sq .ls{display:block;font-size:15px;text-align:center}.tok{width:13px;height:13px;border-width:2px;font-size:0}header .tag{display:none}#game{display:flex;flex-direction:column}#game>div{display:contents}#game .box,#pList{width:100%}#turnBox{order:1;padding:12px}.bwrap{order:2;padding:8px}#pList{order:3;margin-top:0}#mBox{order:4}#lBox{order:5}.rollrow{grid-template-columns:auto 1fr;align-items:center;gap:12px}#turnBox .die{--s:76px;border-width:3px;box-shadow:4px 4px 0 #111}#rollBtn{font-size:21px;min-height:64px}#turnInfo{margin:6px 0 10px}#pList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pc{padding:8px}.pc .stats{display:none}.pc .hd .age{display:none}}
+ </style>
+ <section id="game" hidden>
+  <div>
+   <div class="box bwrap"><div class="board" id="board" aria-label="すごろくの盤面"></div>
+    <div id="over" hidden aria-hidden="true"><div class="die big" id="bigDie"></div><div class="lab" id="overLab"></div></div></div>
+   <div id="pList"></div>
+  </div>
+  <div class="side">
+   <div class="box" id="turnBox">
+    <div id="turnTop"><span class="av" id="turnAv" style="width:54px;height:54px;font-size:24px"></span><span id="turnName"></span></div>
+    <div id="turnInfo"></div>
+    <div class="rollrow"><div class="die" id="dice" aria-hidden="true"></div>
+    <button class="btn" id="rollBtn" type="button">サイコロをふる！</button></div>
+    <div id="roundInfo"></div>
+   </div>
+   <div class="box" id="mBox"><h3>相場</h3><div class="mkt" id="market"></div></div>
+   <div class="box" id="lBox"><h3>できごと</h3><ol id="log" aria-live="polite"></ol></div>
+  </div>
+ </section>
+
+ <style>
+ #result table{width:100%;border-collapse:collapse;font-size:16px}
+ #result th,#result td{border-bottom:2px solid #111;padding:9px 6px;text-align:right;white-space:nowrap}
+ #result th:nth-child(-n+2),#result td:nth-child(-n+2){text-align:left}
+ #result tbody tr:first-child{background:#fff7c2}
+ #result td.score{font-family:var(--disp);font-size:24px}
+ .lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+ .scroll{overflow-x:auto}
+ </style>
+ <section id="result" hidden>
+  <div class="box">
+   <h2>結果発表！</h2>
+   <p class="small" style="margin-top:0">みらい点 ＝ 現金 ＋ NISA ＋ 株 ＋ 会社 − 借金 − 奨学金の残り ＋ しあわせ×5（すべて万円）</p>
+   <div class="scroll"><table id="resTable"></table></div>
+   <div class="lessons" id="resLessons"></div>
+   <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap"><button class="btn pri big" id="againBtn" type="button">もう一度遊ぶ</button></div>
+  </div>
+ </section>
+</main>
+
+<style>
+dialog{border:var(--line);border-radius:22px;padding:0;max-width:min(640px,94vw);width:100%;box-shadow:8px 8px 0 #111;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(17,17,17,.55)}
+.cd{padding:0 0 20px}
+.cdhead{padding:16px 22px 14px;border-bottom:var(--line);border-radius:19px 19px 0 0}
+.cdtype{display:inline-block;font-weight:800;border:2.5px solid #111;border-radius:999px;padding:2px 14px;font-size:14px;background:#fff}
+.cd .who{font-size:15px;font-weight:700;margin-top:6px}
+.cd h2{font-size:28px;margin:6px 0 0}
+.cdin{padding:6px 22px 0}
+.cd p{font-size:19px;margin:10px 0;font-weight:700}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{text-align:left;border:var(--line);border-radius:16px;background:#fff;padding:12px 16px;font-size:18px;min-height:60px;box-shadow:4px 4px 0 #111}
+.opt b{display:block;font-weight:800}
+.opt span{font-size:14px;color:var(--sub)}
+.opt:hover{background:#fff7c2}
+.opt:active{transform:translate(4px,4px);box-shadow:none}
+.res{font-size:18px;font-weight:700;border:var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:#f4f7ff}
+.lesson{margin-top:12px;border:var(--line);border-radius:14px;background:var(--yel);padding:10px 14px;font-size:16px;font-weight:700}
+.lesson b{font-family:var(--disp);font-weight:400;margin-right:6px}
+.hint{margin-top:12px;border:2.5px dashed #111;border-radius:14px;background:#eef3ff;padding:10px 14px;font-size:15px;font-weight:700}
+.cdfoot{display:flex;justify-content:flex-end;gap:12px;margin-top:16px}
+.ivgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.ivbox{border:var(--line);border-radius:14px;padding:12px}
+.ivbox .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ivbox .btns .btn{min-height:40px;padding:5px 12px;font-size:14px;box-shadow:2px 2px 0 #111}
+.ivbox .btns .btn.pri{background:var(--mint)}
+@media (max-width:760px){.ivgrid{grid-template-columns:1fr}.cd h2{font-size:23px}.cd p{font-size:17px}}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="cd" id="dlgBody"></div></dialog>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const COLORS=['#ff5a5f','#5b9bff','#2fd08a','#ffb020','#c08bff'];
+const APP='https://ghskdfnkj.github.io/-nenshu-kabe/';
+const r1=x=>Math.round(x*10)/10;
+const fm=x=>{x=r1(x);return (Number.isInteger(x)?x.toLocaleString('ja-JP'):x.toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1}))+'万円'};
+const pct=x=>(x>0?'+':'')+x+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const die=()=>1+Math.floor(Math.random()*6);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDie(el,n){el.classList.toggle('one',n===1);el.innerHTML=Array.from({length:9},(_,i)=>'<i class="'+(n&&PIPS[n].includes(i)?'on':'')+'"></i>').join('')}
+// ---------- board ----------
+const LAYOUT=['start','pay','ev','wall','ch','inv','ev','pay','ch',
+ 'ev','wall','pay','ch','ev','inv','pay','ev','job',
+ 'pay','ev','biz','ch','inv','pay','ev','ch','biz',
+ 'pay','ev','inv','ch','pay','ev','biz','pay','goal'];
+const TN={start:'スタート',pay:'給料日',ev:'出来事',ch:'選択',inv:'投資',wall:'年収の壁',biz:'起業',job:'就職',goal:'ゴール'};
+const TS={start:'S',pay:'給',ev:'事',ch:'選',inv:'投',wall:'壁',biz:'業',job:'職',goal:'G'};
+const TC={pay:'var(--yel)',ev:'var(--sky)',ch:'var(--pink)',inv:'var(--mint)',wall:'var(--wall)',biz:'var(--org)',job:'var(--pur)',start:'var(--yel)',goal:'var(--yel)'};
+const ROWS=[['大学生','18〜19歳'],['大学生','20〜22歳'],['社会人','23〜26歳'],['社会人','27〜30歳']];
+const GOAL=LAYOUT.length-1, JOB=LAYOUT.indexOf('job');
+const ageOf=pos=>{const r=Math.floor(pos/9),c=pos%9;const[a,b]=[[18,19],[20,22],[23,26],[27,30]][r];return Math.min(b,a+Math.floor(c*(b-a+1)/9))};
+const isStudent=p=>!p.job;
+
+// ---------- state ----------
+let G=null;
+const SAVE='mirai-sugoroku-v1';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
+function loadSaved(){try{const j=JSON.parse(localStorage.getItem(SAVE)||'null');return j&&j.v===1&&!j.over?j:null}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
+
+function newPlayer(name,i){return{name,color:COLORS[i],pos:0,done:false,skip:0,cash:10,nisa:0,plan:0,nisaStart:false,nisaKept:true,shares:0,cost:0,company:0,job:null,salary:0,baito:10,living:4,side:0,cut:0,loan:0,schol:0,happy:0,know:0,ins:false,married:false,lessons:[],flags:{}}}
+function newGame(names){
+ G={v:1,players:names.map(newPlayer),cur:0,round:1,mk:{nisa:100,stock:5,lastN:0,lastS:0},decks:{},log:[],over:false};
+ log('ゲームスタート！ 全員18歳、現金10万円から始めます。');
+}
+
+// ---------- money helpers ----------
+function log(t){G.log.unshift(t);G.log=G.log.slice(0,40)}
+function gain(p,x){p.cash=r1(p.cash+x)}
+function pay(p,x,quiet){p.cash=r1(p.cash-x);if(p.cash<0){const b=r1(-p.cash);p.loan=r1(p.loan+b);p.cash=0;if(!quiet)log(p.name+'はお金が足りず、'+fm(b)+'を借金しました（利息がつきます）');return b}return 0}
+function lesson(p,t){if(t&&!p.lessons.includes(t))p.lessons.push(t)}
+function stockVal(p){return r1(p.shares*G.mk.stock)}
+function worth(p){return r1(p.cash+p.nisa+stockVal(p)+p.company*40-p.loan-p.schol)}
+function score(p){return r1(worth(p)+p.happy*5)}
+
+// ---------- market ----------
+function moveMarket(n,s,why){
+ for(const p of G.players)p.nisa=r1(p.nisa*(1+n/100));
+ G.mk.nisa=r1(G.mk.nisa*(1+n/100));G.mk.stock=Math.max(0.5,r1(G.mk.stock*(1+s/100)));G.mk.lastN=n;G.mk.lastS=s;
+ log((why||'相場ニュース')+'：NISA（投資信託）'+pct(n)+'／みらい電機の株 '+pct(s));
+}
+function roundMarket(){moveMarket(pick([-10,-4,2,5,9,22]),pick([-35,-15,-5,10,25,45]),G.round+'巡目の相場')}
+
+// ---------- payday ----------
+const BIZ=[-10,0,5,10,15,25];
+function payday(p){
+ const parts=[];
+ if(isStudent(p)){gain(p,p.baito);parts.push('バイト代+'+p.baito)}
+ else{
+  const sal=Math.max(0,p.salary-p.cut);gain(p,sal);parts.push('給料+'+sal+(p.cut?'（景気が悪く-'+p.cut+'）':''));p.cut=0;
+  if(p.side){gain(p,p.side);parts.push('副業+'+p.side)}
+  if(p.company){const d=die(),v=BIZ[d-1]*p.company;if(v>=0)gain(p,v);else pay(p,-v,true);parts.push('会社の利益'+(v>=0?'+':'')+v+'（サイコロ'+d+'）')}
+  if(p.schol>0){const s=Math.min(4,p.schol);p.schol=r1(p.schol-s);pay(p,s,true);parts.push('奨学金の返済-'+s)}
+ }
+ pay(p,p.living,true);parts.push('生活費-'+p.living);
+ if(p.loan>0){const it=r1(Math.ceil(p.loan*0.15*10)/10);p.loan=r1(p.loan+it);parts.push('借金の利息+'+it);const rp=Math.min(5,p.loan,p.cash);if(rp>0){p.cash=r1(p.cash-rp);p.loan=r1(p.loan-rp);parts.push('借金の返済-'+rp)}}
+ if(p.plan>0){const a=Math.min(p.plan,p.cash);if(a>0){p.cash=r1(p.cash-a);p.nisa=r1(p.nisa+a);p.nisaStart=true;parts.push('NISA積立-'+a)}}
+ if(p.cash<0){const b=r1(-p.cash);p.loan=r1(p.loan+b);p.cash=0;parts.push('足りない'+b+'を借金')}
+ log(p.name+'の給料日：'+parts.join('、')+' → 現金'+fm(p.cash));
+}
+
+// ---------- cards ----------
+const CARDS={
+ S_ev:[
+  {t:'教科書代',x:'専門書をまとめて買うことに。',run:p=>{pay(p,3);return'3万円払った。'},l:'先輩から譲ってもらったり、図書館を使ったりすると節約できる。'},
+  {t:'スマホの画面が割れた',x:'落としてしまい、修理が必要に。',run:p=>{pay(p,5);return'修理代5万円。'},l:'急な出費に備えて、少しでも貯金があると安心。'},
+  {t:'単発のバイト',x:'イベントスタッフに1日だけ入った。',run:p=>{gain(p,4);return'4万円もらった。'}},
+  {t:'仕送り',x:'家族から応援の仕送りが届いた。',run:p=>{gain(p,5);p.happy++;return'5万円もらった。しあわせ+1。'}},
+  {t:'みらいマネーゼミに参加',x:'大学で開かれた、お金の勉強会に参加した。',run:p=>{p.know++;p.happy++;return'知識+1、しあわせ+1。詐欺や年収の壁で損をしにくくなる。'},l:'年収の壁や税金、NISAのしくみを知ると、損をしにくくなる。'},
+  {t:'誕生日',x:'友達がお祝いしてくれた。',run:p=>{gain(p,2);p.happy++;return'2万円分のプレゼント。しあわせ+1。'}},
+  {t:'サークルの合宿',x:'夏の合宿に参加した。',run:p=>{pay(p,4);p.happy+=2;return'4万円払った。しあわせ+2。'}},
+  {t:'時給アップ',x:'バイト先で時給が上がった。',run:p=>{p.baito+=2;return'これからのバイト代が給料日ごとに+2万円。'}},
+  {t:'もうけ話のDM',x:'「スマホだけで月30万円」という情報商材をすすめられた。',run:p=>{if(p.know>0){p.happy++;return'勉強会で聞いた話と同じ手口だと気づいて断った。しあわせ+1。'}pay(p,10);return'10万円で買ってしまったが、何の役にも立たなかった。'},l:'必ずもうかる話はない。お金を払う前に、家族や大学の窓口に相談する。'},
+ ],
+ S_ch:[
+  {t:'推しのライブ遠征',x:'遠くの会場でライブがある。',o:[['遠征する','6万円・しあわせ+3',p=>{pay(p,6);p.happy+=3;return'最高の思い出になった。'}],['配信で見る','1万円・しあわせ+1',p=>{pay(p,1);p.happy++;return'家で楽しんだ。'}]]},
+  {t:'新しいパソコン（15万円）',x:'レポート用にパソコンが欲しい。',o:[['リボ払いで買う','毎月少しずつ払う',p=>{p.loan=r1(p.loan+15);p.happy++;return'借金15万円。給料日ごとに利息がつく。'}],['一括で買う','15万円',p=>{pay(p,15);p.happy++;return'15万円払った。'}],['中古を探す','8万円',p=>{pay(p,8);return'8万円で十分使えるものが見つかった。'}]],l:'リボ払いは手数料（利息）が高く、返すのが長引きやすい。'},
+  {t:'奨学金',x:'奨学金を借りるか決める。',if:p=>!p.flags.schol,o:[['借りる','すぐに40万円。社会人になったら給料日ごとに返す',p=>{p.flags.schol=1;gain(p,40);p.schol=r1(p.schol+40);return'40万円を受け取った。あとで返すお金。'}],['借りない','',p=>{p.flags.schol=1;return'今のお金でやりくりする。'}]],l:'奨学金は返すお金。借りる前に、月々いくら返すかを計算しておく。'},
+  {t:'一人暮らし',x:'大学の近くで一人暮らしを始める？',if:p=>!p.flags.alone,o:[['始める','給料日ごとの生活費+3・しあわせ+2',p=>{p.flags.alone=1;p.living+=3;p.happy+=2;return'自由な生活。でも毎月のお金は増えた。'}],['実家のまま','',p=>{p.flags.alone=1;return'生活費をおさえられる。'}]]},
+  {t:'SNSの高額バイト',x:'「荷物を運ぶだけで日給5万円」という募集が来た。',o:[['応募する','',p=>{const c=p.cash;p.cash=0;p.skip=2;return'闇バイトだった。現金'+fm(c)+'を全部失い、2回休み。'}],['断って相談する','',p=>{p.happy++;return'家族に相談して断った。しあわせ+1。'}]],l:'簡単・高収入・即日払いは闇バイトのサイン。連絡せず、すぐに相談する。'},
+  {t:'資格・留学に挑戦',x:'語学や資格の勉強に挑戦する？',if:p=>!p.flags.study,o:[['挑戦する','10万円・知識+1・就職後の給料+3',p=>{p.flags.study=1;pay(p,10);p.know++;p.bonusSal=(p.bonusSal||0)+3;return'努力が実った。社会人になったら給料が少し高くなる。'}],['今はしない','',p=>{p.flags.study=1;return'またの機会に。'}]],l:'自分への投資（勉強や資格）は、あとの収入につながることがある。'},
+  {t:'サークル旅行',x:'仲間と旅行に行く？',o:[['行く','6万円・しあわせ+3',p=>{pay(p,6);p.happy+=3;return'楽しい旅になった。'}],['行かない','',p=>'お金は残った。']]},
+ ],
+ W_ev:[
+  {t:'ボーナス',x:'がんばりが評価された。',run:p=>{const b={company:15,public:12,venture:6,owner:0}[p.job]||0;const extra=p.company?5*p.company:0;gain(p,b+extra);return'ボーナス+'+(b+extra)+'万円。'}},
+  {t:'景気が悪くなった',x:'ニュースで不景気が伝えられた。',run:p=>{moveMarket(-12,-30,'不景気のニュース');for(const q of G.players)if(['company','venture','owner'].includes(q.job))q.cut=5;return'NISAと株が下がった。会社員・ベンチャー・社長は、次の給料が5万円減る。公務員は影響なし。'},l:'景気が悪いときも積立を続けると、安いときに多く買える。'},
+  {t:'景気が良くなった',x:'景気回復のニュース。',run:p=>{moveMarket(8,25,'景気回復のニュース');return'NISAと株が上がった。'}},
+  {t:'入院',x:'体調をくずして入院した。',run:p=>{if(p.ins){pay(p,2);return'医療保険のおかげで、払ったのは2万円。'}pay(p,10);return'10万円かかった。'},l:'もしものときの備えとして、保険や貯金がある。'},
+  {t:'投資詐欺のDM',x:'「元本保証で月利10%」というSNSのメッセージが来た。',run:p=>{if(p.know>0){p.happy++;return'ありえない話だと見抜いて無視した。しあわせ+1。'}pay(p,20);return'20万円を振り込んでしまい、戻ってこなかった。'},l:'元本保証で高いリターンはありえない。知識がいちばんの防犯になる。'},
+  {t:'ふるさと納税',x:'ふるさと納税をしてみた。',run:p=>{const v=p.know>0?4:2;gain(p,v);p.happy++;return'返礼品で'+v+'万円分お得に。しあわせ+1。'},l:'ふるさと納税は、実質2,000円の負担で地域の返礼品がもらえる。'},
+  {t:'引っ越し',x:'職場の近くに引っ越した。',run:p=>{pay(p,8);return'8万円かかった。'}},
+  {t:'昇給',x:'仕事ぶりが認められた。',run:p=>{p.salary+=3;return'これからの給料が+3万円。'}},
+  {t:'友達の結婚式',x:'ご祝儀を包んだ。',run:p=>{pay(p,3);p.happy++;return'3万円。しあわせ+1。'}},
+  {t:'みらい電機の新製品が大ヒット',x:'株価が上がりそう。',run:p=>{moveMarket(2,30,'みらい電機の大ヒット');return'みらい電機の株が上がった。'}},
+  {t:'年末調整',x:'払いすぎた税金が戻ってきた。',run:p=>{gain(p,3);return'3万円戻った。'},l:'控除（保険料など）を出すと、払いすぎた税金が戻ってくる。'},
+  {t:'みらい電機の不祥事',x:'ニュースで不祥事が報じられた。',run:p=>{moveMarket(-2,-40,'みらい電機の不祥事');return'みらい電機の株が大きく下がった。'},l:'1つの会社の株だけだと、大きく下がることがある。分散が大事。'},
+ ],
+ W_ch:[
+  {t:'結婚',x:'大切な人と結婚する？',if:p=>!p.married,o:[['結婚する','30万円・しあわせ+6・生活費+2',p=>{p.married=true;pay(p,30);p.happy+=6;p.living+=2;return'おめでとう！'}],['まだしない','',p=>'今はまだ。']]},
+  {t:'車を買う？',x:'休日に出かけるのに車があると便利。',if:p=>!p.flags.car,o:[['ローンで新車','借金60万円・しあわせ+3',p=>{p.flags.car=1;p.loan=r1(p.loan+60);p.happy+=3;return'新車がきた。でも借金が増えた。'}],['中古を現金で','25万円・しあわせ+2',p=>{p.flags.car=1;pay(p,25);p.happy+=2;return'いい中古車が見つかった。'}],['買わない','',p=>{p.flags.car=1;return'電車とカーシェアで十分。'}]],l:'ローンには利息がつく。大きな買い物は、総額でいくら払うかを考える。'},
+  {t:'医療保険',x:'医療保険に入る？',if:p=>!p.ins,o:[['入る','3万円。入院したときの出費が減る',p=>{p.ins=true;pay(p,3);return'もしものときに備えた。'}],['入らない','',p=>'貯金で備えることにした。']]},
+  {t:'転職のさそい',x:'ほかの会社から声がかかった。',if:p=>p.job&&p.job!=='owner',o:[['転職する','サイコロ4〜6で給料+5、1〜3で給料-2',p=>{const d=die();if(d>=4){p.salary+=5;return'サイコロ'+d+'。転職成功、給料+5万円！'}p.salary=Math.max(5,p.salary-2);return'サイコロ'+d+'。合わなかった…給料-2万円。'}],['今の会社に残る','',p=>'今の仕事を続ける。']]},
+  {t:'副業',x:'休日に副業を始める？',if:p=>!p.side,o:[['始める','給料日ごとに+3・しあわせ-1',p=>{p.side=3;p.happy--;return'収入は増えたが、少し疲れる。'}],['しない','',p=>'休みは休む。']]},
+  {t:'旅行',x:'長い休みが取れた。',o:[['海外旅行','15万円・しあわせ+4',p=>{pay(p,15);p.happy+=4;return'忘れられない旅になった。'}],['近くで温泉','5万円・しあわせ+2',p=>{pay(p,5);p.happy+=2;return'ゆっくり休めた。'}]]},
+  {t:'資格の勉強',x:'仕事に役立つ資格を取る？',if:p=>!p.flags.cert,o:[['勉強する','5万円・給料+3・知識+1',p=>{p.flags.cert=1;pay(p,5);p.salary+=3;p.know++;return'合格！ 給料が上がった。'}],['しない','',p=>{p.flags.cert=1;return'今のままで。'}]]},
+ ],
+ WALL:[
+  {t:'年収の壁：150万円の手前',x:'今年のバイト代は140万円。冬休みにシフトを入れると156万円になる。',hint:'19〜22歳は年収150万円以上で親の健康保険の扶養から外れ、自分で健康保険料を払う（約12万円）。',o:[['シフトを入れる','+16万円',p=>{gain(p,16);pay(p,12,true);p.happy--;return'+16万円。でも扶養から外れて健康保険料12万円。手元に残ったのは4万円で、しあわせ-1。'}],['150万円未満に調整','+9万円',p=>{gain(p,9);return'+9万円。扶養のままで、手元に9万円。'}]],l:'壁を少しだけ超えると、かえって手取りが減ることがある。'},
+  {t:'年収の壁：130万円？150万円？',x:'今年のバイト代は100万円。シフトを増やすと130万円になる。',hint:'19〜22歳の扶養の基準は150万円未満（2025年10月から）。130万円は、それ以外の年齢の基準。',o:[['シフトを増やす','+30万円',p=>{gain(p,30);return'+30万円。19〜22歳は150万円未満なら扶養のままでOK。'}],['130万円の壁だと思って減らす','+0万円',p=>{return'働けたはずの30万円を逃してしまった。'}]],l:'19〜22歳の扶養の基準は150万円未満。130万円と勘違いしている人が多い。'},
+  {t:'年収の壁：住民税',x:'今年のバイト代は110万円。シフトを増やすと125万円になる。',hint:'住民税は年収約119万円をこえると少しかかる（数千円〜1万円ほど）。所得税は178万円まではかからない。',o:[['シフトを増やす','+15万円',p=>{gain(p,15);pay(p,1,true);return'+15万円。住民税が1万円かかったが、手元に14万円。'}],['119万円未満に調整','+8万円',p=>{gain(p,8);return'+8万円。'}]],l:'住民税は少しかかるが、増えたバイト代のほうがずっと大きい。'},
+ ],
+};
+function draw(key,p){
+ for(let tries=0;tries<30;tries++){
+  if(!G.decks[key]||!G.decks[key].length)G.decks[key]=shuffle(CARDS[key].map((_,i)=>i));
+  const i=G.decks[key].pop(),c=CARDS[key][i];
+  if(!c.if||c.if(p))return c;
+ }
+ return CARDS[key][0];
+}
+
+// ---------- rendering ----------
+function renderBoard(){
+ const b=$('board');let h='';
+ for(let r=0;r<4;r++){
+  h+='<div class="rowlab" style="grid-row:'+(r+1)+';grid-column:1">'+ROWS[r][0]+'<span>'+ROWS[r][1]+'</span></div>';
+  for(let c=0;c<9;c++){
+   const i=r*9+c,col=(r%2===0?c:8-c)+2,t=LAYOUT[i];
+   const toks=G?G.players.map((p,k)=>p.pos===i?'<span class="tok" style="background:'+p.color+'" title="'+esc(p.name)+'">'+esc(p.name.slice(0,1))+'</span>':'').join(''):'';
+   const cur=G&&G.players[G.cur]&&G.players[G.cur].pos===i&&!G.over;
+   h+='<div class="sq t-'+t+(cur?' cur':'')+'" style="grid-row:'+(r+1)+';grid-column:'+col+'" aria-label="'+(i)+'マス目 '+TN[t]+'"><span class="no">'+(i===0?'':i)+'</span><span class="lb">'+TN[t]+'</span><span class="ls" aria-hidden="true">'+TS[t]+'</span><span class="tk">'+toks+'</span></div>';
+  }
+ }
+ b.innerHTML=h;
+}
+function stageText(p){return p.done?'ゴール':(isStudent(p)?'大学生':({company:'会社員',public:'公務員',venture:'ベンチャー',owner:'社長'}[p.job]))+'・'+ageOf(p.pos)+'歳'}
+function renderSide(){
+ const p=G.players[G.cur];
+ const av=$('turnAv');av.style.background=p.color;av.textContent=p.name.slice(0,1);
+ $('turnName').textContent=p.name+'さんの番';
+ $('turnInfo').textContent=stageText(p)+(p.skip?'・あと'+p.skip+'回休み':'');
+ $('roundInfo').textContent=G.round+'巡目';
+ if(!busy)setDie($('dice'),G.lastRoll||0);
+ const m=G.mk;
+ $('market').innerHTML='<div class="mk" style="background:#e6fbef"><div class="small">NISA（投資信託）</div><b class="num">'+r1(m.nisa)+'</b><span class="'+(m.lastN>=0?'up':'dn')+'">'+(m.lastN>=0?'▲ ':'▼ ')+pct(m.lastN)+'</span></div>'+
+  '<div class="mk" style="background:#fff1e2"><div class="small">みらい電機の株価</div><b class="num">'+fm(m.stock)+'</b><span class="'+(m.lastS>=0?'up':'dn')+'">'+(m.lastS>=0?'▲ ':'▼ ')+pct(m.lastS)+'</span></div>';
+ $('pList').innerHTML=G.players.map((q,k)=>{
+  const debt=r1(q.loan+q.schol);
+  return'<div class="pc'+(k===G.cur&&!G.over?' on':'')+'"><div class="hd"><span class="av" style="width:34px;height:34px;font-size:15px;background:'+q.color+'">'+esc(q.name.slice(0,1))+'</span><b>'+esc(q.name)+'</b><span class="age">'+stageText(q)+'</span></div>'+
+   '<div class="tot num"><small>お金の合計</small>'+fm(worth(q))+'</div><div class="stats num">'+
+   '<div><span>現金</span><b>'+fm(q.cash)+'</b></div><div><span>NISA</span><b>'+fm(q.nisa)+'</b></div><div><span>株'+(q.shares?' '+q.shares+'株':'')+'</span><b>'+fm(stockVal(q))+'</b></div>'+
+   '<div><span>会社</span><b>'+(q.company?'大きさ'+q.company:'なし')+'</b></div><div class="'+(debt>0?'neg':'')+'"><span>借金</span><b>'+fm(debt)+'</b></div><div><span>しあわせ</span><b>'+q.happy+'</b></div>'+
+   '<div><span>知識</span><b>'+q.know+'</b></div><div><span>積立</span><b>'+(q.plan?q.plan+'万/回':'なし')+'</b></div></div></div>';
+ }).join('');
+ $('log').innerHTML=G.log.slice(0,10).map(t=>'<li>'+esc(t)+'</li>').join('');
+}
+function renderAll(){renderBoard();renderSide()}
+
+// ---------- dialog ----------
+const dlg=$('dlg');
+function openCard(p,type,title,bodyHtml){
+ $('dlgBody').innerHTML='<div class="cdhead" style="background:'+TC[type]+'"><span class="cdtype">'+TN[type]+'</span><div class="who">'+esc(p.name)+'さん（'+stageText(p)+'）</div><h2 id="dlgTitle">'+esc(title)+'</h2></div><div class="cdin">'+bodyHtml+'</div>';
+ if(!dlg.open)dlg.showModal();
+ const f=$('dlgBody').querySelector('.opt,.btn.pri');if(f)f.focus();
+}
+function closeCard(){if(dlg.open)dlg.close()}
+dlg.addEventListener('cancel',e=>e.preventDefault());
+function showResult(p,type,title,text,les,next){
+ if(les)lesson(p,les);
+ $('dlgBody').querySelectorAll('.opts,.hint').forEach(e=>e.remove());
+ $('dlgBody').querySelector('.cdin').insertAdjacentHTML('beforeend','<div class="res">'+esc(text)+'</div>'+(les?'<div class="lesson"><b>学び</b>　'+esc(les)+'</div>':'')+'<div class="cdfoot"><button class="btn pri big" type="button" id="okBtn">OK</button></div>');
+ renderSide();
+ const ok=$('okBtn');ok.focus();ok.onclick=()=>{closeCard();next()};
+}
+function cardFlow(p,type,c,next){
+ let body='<p>'+esc(c.x)+'</p>';
+ if(c.hint)body+='<div class="hint">'+(p.know>0?'<b>知識があるので分かる：</b>'+esc(c.hint):'ヒント：<a href="'+APP+'" target="_blank" rel="noopener">年収の壁シミュレーター</a>で確かめてから選ぼう。お金の勉強会に参加していれば、ここに答えが出る。')+'</div>';
+ if(c.o){
+  body+='<div class="opts">'+c.o.map((o,i)=>'<button class="opt" type="button" data-i="'+i+'"><b>'+esc(o[0])+'</b>'+(o[1]?'<span>'+esc(o[1])+'</span>':'')+'</button>').join('')+'</div>';
+  openCard(p,type,c.t,body);
+  $('dlgBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=c.o[+b.dataset.i];const res=o[2](p);log(p.name+'：'+c.t+' → '+o[0]+'。'+res);showResult(p,type,c.t,o[0]+'：'+res,c.l,next)});
+ }else{
+  openCard(p,type,c.t,body);
+  const res=c.run(p);log(p.name+'：'+c.t+'。'+res);showResult(p,type,c.t,res,c.l,next);
+ }
+}
+
+// investment
+function investFlow(p,next){
+ const render=()=>{
+  const m=G.mk,canBuy=n=>p.cash>=r1(n*m.stock);
+  $('dlgBody').innerHTML='<div class="cdhead" style="background:var(--mint)"><span class="cdtype">投資</span><div class="who">'+esc(p.name)+'さん（'+stageText(p)+'）　現金 <b>'+fm(p.cash)+'</b></div><h2 id="dlgTitle">NISAと株</h2></div><div class="cdin">'+
+  '<div class="ivgrid"><div class="ivbox"><h3>NISA（投資信託）</h3><div class="small">残高 <b>'+fm(p.nisa)+'</b>。利益に税金がかからない。給料日ごとの積立額を選ぶ。</div>'+
+   '<div class="btns">'+[0,2,5,10].map(v=>'<button class="btn'+(p.plan===v?' pri':'')+'" data-plan="'+v+'" type="button">'+(v?'毎回'+v+'万':'積立なし')+'</button>').join('')+'</div>'+
+   '<div class="btns">'+[5,10,20].map(v=>'<button class="btn" data-lump="'+v+'" type="button"'+(p.cash>=v?'':' disabled')+'>今'+v+'万入れる</button>').join('')+(p.nisa>0?'<button class="btn" data-nsell type="button">全部売る</button>':'')+'</div></div>'+
+  '<div class="ivbox"><h3>みらい電機の株</h3><div class="small">株価 <b>'+fm(m.stock)+'</b>／株。持ち株 '+p.shares+'株（'+fm(stockVal(p))+'）。普通の口座なので、売ったときの利益に約20%の税金。</div>'+
+   '<div class="btns">'+[1,5,10].map(n=>'<button class="btn" data-buy="'+n+'" type="button"'+(canBuy(n)?'':' disabled')+'>'+n+'株買う（'+fm(n*m.stock)+'）</button>').join('')+(p.shares?'<button class="btn" data-sell type="button">全部売る</button>':'')+'</div></div></div>'+
+  '<div class="lesson"><b>学び</b>　NISAで長くコツコツ積み立てると増えやすい。1つの会社の株は大きく上がったり下がったりする。</div>'+
+  '<div class="res" id="ivMsg" style="display:none"></div><div class="cdfoot"><button class="btn pri big" type="button" id="ivDone">終わる</button></div></div>';
+  if(!dlg.open)dlg.showModal();
+  $('ivDone').focus();
+  const msg=t=>{const e=$('ivMsg');e.style.display='block';e.textContent=t};
+  $('dlgBody').onclick=e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.dataset.plan!=null){const v=+b.dataset.plan;if(p.plan>0&&v===0)p.nisaKept=false;p.plan=v;if(v>0)p.nisaStart=true;log(p.name+'：NISAの積立を'+(v?'給料日ごとに'+v+'万円':'やめた'));render();msg(v?'給料日ごとに'+v+'万円ずつ積み立てる。':'積立をやめた。');return}
+   if(b.dataset.lump){const v=+b.dataset.lump;p.cash=r1(p.cash-v);p.nisa=r1(p.nisa+v);p.nisaStart=true;log(p.name+'：NISAに'+v+'万円入れた');render();msg('NISAに'+v+'万円入れた。');return}
+   if(b.hasAttribute('data-nsell')){const v=p.nisa;gain(p,v);p.nisa=0;p.nisaKept=false;log(p.name+'：NISAを全部売った（'+fm(v)+'、税金なし）');render();msg('NISAを'+fm(v)+'で売った。税金はかからない。');return}
+   if(b.dataset.buy){const n=+b.dataset.buy,c=r1(n*G.mk.stock);p.cash=r1(p.cash-c);p.shares+=n;p.cost=r1(p.cost+c);log(p.name+'：みらい電機の株を'+n+'株買った（'+fm(c)+'）');render();msg(n+'株買った。');return}
+   if(b.hasAttribute('data-sell')){const v=stockVal(p),prof=r1(v-p.cost),tax=prof>0?r1(prof*0.2):0;gain(p,v-tax);log(p.name+'：株を全部売った（'+fm(v)+'、利益'+fm(prof)+(tax?'、税金'+fm(tax):'')+'）');p.shares=0;p.cost=0;render();msg('売って'+fm(r1(v-tax))+'を受け取った。'+(tax?'利益に税金'+fm(tax)+'。':''));return}
+   if(b.id==='ivDone'){$('dlgBody').onclick=null;lesson(p,'NISAで長く積み立てると増えやすい。1社の株は大きく動く。');closeCard();renderSide();next()}
+  };
+ };
+ render();
+}
+
+// business
+function bizFlow(p,next){
+ const has=p.company>0,cost=has?40*p.company:50;
+ const c={t:has?'会社を大きくする？':'起業する？',x:has?'今の会社は大きさ'+p.company+'。'+cost+'万円で事業を広げると、利益も2倍、3倍になる。':'50万円で自分の会社をつくる。給料日ごとにサイコロで利益が決まる（1：-10、2：0、3：+5、4：+10、5：+15、6：+25、会社の大きさ倍）。ゴールで会社を売ると、大きさ×40万円。',
+  o:[[has?'事業を広げる':'起業する',cost+'万円（足りなければ借金）',q=>{pay(q,cost);q.company++;return'会社の大きさが'+q.company+'になった。'}],['やめておく','',q=>'今回は見送った。']],l:'起業は大きくもうかることも、損をすることもある。借金をしすぎないことが大事。'};
+ cardFlow(p,'biz',c,next);
+}
+
+// job
+function jobFlow(p,next){
+ const bs=p.bonusSal||0;
+ const c={t:'就職',x:'大学卒業！ どんな働き方を選ぶ？'+(bs?'（資格のおかげで給料+'+bs+'）':''),o:[
+  ['会社員（大きな会社）','給料28万円・ボーナスあり',q=>{q.job='company';q.salary=28+bs;return'会社員になった。'}],
+  ['公務員','給料24万円・不景気でも給料が下がらない',q=>{q.job='public';q.salary=24+bs;return'公務員になった。'}],
+  ['ベンチャー企業','給料22万円・みらい電機の株を10株もらえる',q=>{q.job='venture';q.salary=22+bs;q.shares+=10;return'ベンチャーに入社。株を10株もらった。'}],
+  ['起業して社長','給料8万円・30万円で会社をつくる（足りなければ借金）',q=>{q.job='owner';q.salary=8+bs;pay(q,30);q.company=1;return'社長になった！ 会社の大きさ1。'}]],
+  l:'働き方によって、給料の安定さや、もうかる可能性がちがう。'};
+ p.living=p.flags.alone?12:9;
+ cardFlow(p,'job',c,()=>{log(p.name+'：社会人になった。給料日ごとの生活費は'+p.living+'万円。');next()});
+}
+
+// ---------- turn ----------
+let busy=false;
+function nextTurn(){
+ if(G.players.every(p=>p.done)){finish();return}
+ const n=G.players.length;let i=G.cur,wrapped=false;
+ do{i=(i+1)%n;if(i===0)wrapped=true}while(G.players[i].done);
+ if(wrapped||i<=G.cur){G.round++;roundMarket()}
+ G.cur=i;save();renderAll();busy=false;$('rollBtn').disabled=false;$('rollBtn').focus();
+}
+function land(p){
+ const t=LAYOUT[p.pos],done=()=>{renderAll();nextTurn()};
+ if(t==='goal'){p.done=true;let msg=p.name+'がゴール！ 30歳になった。';if(p.nisaStart&&p.nisaKept){p.nisa=r1(p.nisa+10);msg+='NISAを最後まで続けたボーナス+10万円。';lesson(p,'下がってもNISAを続けると、長い目で見て増えやすい。')}log(msg);
+  openCard(p,'goal','ゴール！','<p>'+esc(msg)+'</p><div class="cdfoot"><button class="btn pri big" type="button" id="okBtn">OK</button></div>');$('okBtn').onclick=()=>{closeCard();done()};return}
+ if(t==='pay'){openCard(p,'pay','給料日','<p>'+esc(G.log[0])+'</p><div class="cdfoot"><button class="btn pri big" type="button" id="okBtn">OK</button></div>');$('okBtn').onclick=()=>{closeCard();done()};return}
+ if(t==='ev')return cardFlow(p,'ev',draw(isStudent(p)?'S_ev':'W_ev',p),done);
+ if(t==='ch')return cardFlow(p,'ch',draw(isStudent(p)?'S_ch':'W_ch',p),done);
+ if(t==='wall')return cardFlow(p,'wall',draw('WALL',p),done);
+ if(t==='inv')return investFlow(p,done);
+ if(t==='biz')return bizFlow(p,done);
+ if(t==='job')return jobFlow(p,done);
+ done();
+}
+function roll(){
+ if(busy||!G||G.over)return;busy=true;$('rollBtn').disabled=true;
+ const p=G.players[G.cur];
+ if(p.skip>0){p.skip--;log(p.name+'はお休み（あと'+p.skip+'回）');renderAll();setTimeout(nextTurn,500);return}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const sd=$('dice'),bd=$('bigDie'),ov=$('over');
+ ov.hidden=false;$('overLab').textContent=p.name+'さん、サイコロ！';
+ sd.classList.add('roll');bd.classList.add('roll');let k=0;
+ const iv=setInterval(()=>{const f=die();setDie(sd,f);setDie(bd,f);if(++k>=(reduce?1:12)){clearInterval(iv);sd.classList.remove('roll');bd.classList.remove('roll');const d=die();G.lastRoll=d;setDie(sd,d);setDie(bd,d);$('overLab').textContent=p.name+'さん　'+d+'マス進む！';setTimeout(()=>{ov.hidden=true;move(p,d)},reduce?50:900)}},70);
+}
+function move(p,d){
+ log(p.name+'はサイコロで'+d+'。');let steps=d;
+ const step=()=>{
+  if(steps<=0||p.pos>=GOAL){$('over').hidden=true;renderAll();setTimeout(()=>land(p),250);return}
+  p.pos++;steps--;
+  const t=LAYOUT[p.pos];
+  if(t==='pay'&&steps>0)payday(p);           // 通過した給料日でももらえる
+  if(t==='pay'&&steps===0)payday(p);
+  if(t==='job'&&!p.job){steps=0}              // 就職マスでは必ず止まる
+  renderAll();setTimeout(step,matchMedia('(prefers-reduced-motion: reduce)').matches?60:230);
+ };
+ step();
+}
+
+// ---------- finish ----------
+function finish(){
+ G.over=true;save();
+ const ps=G.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s-a.s);
+ $('resTable').innerHTML='<thead><tr><th>順位</th><th>名前</th><th>現金</th><th>NISA</th><th>株</th><th>会社</th><th>借金・奨学金</th><th>しあわせ</th><th>みらい点</th></tr></thead><tbody>'+
+  ps.map((x,i)=>{const p=x.p;return'<tr><td>'+(i+1)+'位</td><td><span class="tok" style="background:'+p.color+';display:inline-flex;vertical-align:middle;margin-right:6px"></span>'+esc(p.name)+'</td><td class="num">'+fm(p.cash)+'</td><td class="num">'+fm(p.nisa)+'</td><td class="num">'+fm(stockVal(p))+'</td><td class="num">'+fm(p.company*40)+'</td><td class="num">'+(p.loan+p.schol?'-'+fm(p.loan+p.schol):'0万円')+'</td><td class="num">'+p.happy+'（'+fm(p.happy*5)+'）</td><td class="score num">'+fm(x.s)+'</td></tr>'}).join('')+'</tbody>';
+ $('resLessons').innerHTML=ps.map(({p})=>'<div class="panel"><h3><span class="tok" style="background:'+p.color+';display:inline-flex;vertical-align:middle;margin-right:6px"></span>'+esc(p.name)+'さんの学び</h3><ul class="rules">'+(p.lessons.length?p.lessons.slice(0,5).map(l=>'<li>'+esc(l)+'</li>').join(''):'<li>堅実に進んだ。</li>')+'</ul></div>').join('');
+ $('game').hidden=true;$('result').hidden=false;$('resetBtn').hidden=true;window.scrollTo(0,0);
+ clearSave();
+}
+
+// ---------- setup ----------
+let N=4;const names=['Aさん','Bさん','Cさん','Dさん','Eさん'].map(s=>s.replace('さん',''));
+function renderSetup(){
+ $('nSeg').innerHTML=[2,3,4,5].map(n=>'<button type="button" aria-pressed="'+(n===N)+'" data-n="'+n+'">'+n+'人</button>').join('');
+ const cur=[...$('names').querySelectorAll('input')].map(i=>i.value);
+ $('names').innerHTML=Array.from({length:N},(_,i)=>'<div class="prow"><span class="av" style="width:40px;height:40px;font-size:16px;background:'+COLORS[i]+'">'+(i+1)+'</span><label class="small" for="nm'+i+'" style="width:4em;font-weight:700;color:#111">'+(i+1)+'人目</label><input id="nm'+i+'" maxlength="8" value="'+esc(cur[i]!=null?cur[i]:names[i])+'"></div>').join('');
+}
+$('nSeg').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;N=+b.dataset.n;renderSetup()});
+const RULES='<ul class="rules">'+
+ '<li>全員18歳・現金10万円からスタート。順番にサイコロをふって進み、30歳のゴールを目指す。</li>'+
+ '<li><b>給料日</b>は通りすぎてももらえる。大学生はバイト代、社会人は給料。生活費や返済も引かれる。</li>'+
+ '<li><b>出来事・選択</b>のカードで、お金の判断をする。<b>年収の壁</b>マスはバイト代の判断クイズ。</li>'+
+ '<li><b>投資</b>マスでNISAの積立や、みらい電機の株の売り買いができる。相場は1巡ごとに動く。</li>'+
+ '<li><b>就職</b>マスでは必ず止まって働き方を選ぶ。社会人になると<b>起業</b>マスで会社をつくれる。</li>'+
+ '<li>ゴールで<b>みらい点</b>（お金の合計＋しあわせ×5）がいちばん多い人の勝ち。お金だけでなく、やりたいこととのバランスが大事。</li></ul>'+
+ '<div class="legend" style="margin-top:12px">'+['pay','ev','ch','wall','inv','job','biz'].map(t=>'<span class="lg t-'+t+'">'+TN[t]+'</span><span class="small">'+({pay:'通るともらえる',ev:'カードの出来事が起きる',ch:'2つ以上から選ぶ',wall:'年収の壁のクイズ',inv:'NISAと株',job:'働き方を選ぶ（必ず止まる）',biz:'会社をつくる・大きくする'}[t])+'</span>').join('')+'</div>';
+$('rulesBody').innerHTML=RULES;
+$('rulesBtn').addEventListener('click',()=>{if(dlg.open||busy)return;$('dlgBody').innerHTML='<div class="cdhead" style="background:var(--yel)"><h2 id="dlgTitle">遊び方</h2></div><div class="cdin">'+RULES+'<div class="cdfoot"><button class="btn pri big" type="button" id="okBtn">閉じる</button></div></div>';dlg.showModal();$('okBtn').onclick=closeCard;$('okBtn').focus()});
+function startGame(){
+ $('setup').hidden=true;$('result').hidden=true;$('game').hidden=false;$('resetBtn').hidden=false;
+ busy=false;$('rollBtn').disabled=false;$('over').hidden=true;renderAll();save();$('rollBtn').focus();
+}
+$('startBtn').addEventListener('click',()=>{const ns=[...$('names').querySelectorAll('input')].map((i,k)=>i.value.trim()||names[k]);newGame(ns);startGame()});
+$('resumeBtn').addEventListener('click',()=>{const s=loadSaved();if(!s)return;G=s;startGame()});
+$('rollBtn').addEventListener('click',roll);
+$('againBtn').addEventListener('click',()=>{G=null;$('result').hidden=true;$('setup').hidden=false;$('resumeBtn').hidden=true;renderSetup()});
+$('resetBtn').addEventListener('click',()=>{if(busy||dlg.open)return;
+ $('dlgBody').innerHTML='<div class="cdhead" style="background:var(--pink)"><h2 id="dlgTitle">最初からにしますか？</h2></div><div class="cdin"><p>今のゲームの記録は消えます。</p><div class="cdfoot"><button class="btn big" type="button" id="noBtn">やめる</button><button class="btn pri big" type="button" id="yesBtn">最初から</button></div></div>';
+ dlg.showModal();$('noBtn').focus();$('noBtn').onclick=closeCard;
+ $('yesBtn').onclick=()=>{closeCard();G=null;clearSave();$('game').hidden=true;$('setup').hidden=false;$('resetBtn').hidden=true;$('resumeBtn').hidden=true;renderSetup()};
+});
+function boot(d){
+ renderSetup();
+ if(d&&d.v===1&&!d.over&&Array.isArray(d.players)){G=d;startGame();return}
+ if(loadSaved())$('resumeBtn').hidden=false;
+}
+try{window.claude?.hot?.snapshot?.(()=>G&&!G.over?G:{})}catch(e){}
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
